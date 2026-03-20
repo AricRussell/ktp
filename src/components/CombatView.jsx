@@ -79,17 +79,25 @@ function PlayerStrip({ player, drawPile, discardPile, exhaustSize, deck, onViewD
 
       {/* Energy */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-        {Array.from({ length: player.maxEnergy }).map((_, i) => (
-          <div key={i} style={{
-            width: '26px', height: '26px', borderRadius: '50%',
-            background: i < player.energy ? 'radial-gradient(circle, #ffe57f, #ffd700)' : '#2a2a2a',
-            border: `2px solid ${i < player.energy ? '#ffa000' : '#444'}`,
-            boxShadow: i < player.energy ? '0 0 8px #ffd70088' : 'none',
-            transition: 'all 0.2s',
-          }} />
-        ))}
+        {Array.from({ length: Math.max(player.maxEnergy, player.energy) }).map((_, i) => {
+          const isBonus = i >= player.maxEnergy;
+          const isFilled = i < player.energy;
+          return (
+            <div key={i} style={{
+              width: '26px', height: '26px', borderRadius: '50%',
+              background: isFilled
+                ? isBonus
+                  ? 'radial-gradient(circle, #a0ffb0, #4caf50)'
+                  : 'radial-gradient(circle, #ffe57f, #ffd700)'
+                : '#2a2a2a',
+              border: `2px solid ${isFilled ? (isBonus ? '#2e7d32' : '#ffa000') : '#444'}`,
+              boxShadow: isFilled ? (isBonus ? '0 0 8px #4caf5088' : '0 0 8px #ffd70088') : 'none',
+              transition: 'all 0.2s',
+            }} />
+          );
+        })}
         <span style={{ fontSize: '13px', color: '#ffd700', fontWeight: 'bold' }}>
-          {player.energy}/{player.maxEnergy}
+          {player.energy}
         </span>
       </div>
 
@@ -216,6 +224,7 @@ export default function CombatView({ state, dispatch }) {
             enemy={enemy}
             onClick={() => handleEnemyClick(enemy.id)}
             targeted={targetedEnemy === enemy.id || (selectedCard && aliveEnemies.length === 1)}
+            selectionPending={!!selectedCard && aliveEnemies.length > 1}
             onTame={() => dispatch({ type: 'TAME_ENEMY', enemyId: enemy.id })}
           />
         ))}

@@ -7,6 +7,7 @@ const INTENT_INFO = {
   chomp:          { icon: '🦷', label: 'Attack 11',              color: '#ff4444' },
   thrash:         { icon: '💢', label: 'Attack 7 + Block 5',     color: '#ff8800' },
   bellow:         { icon: '💪', label: 'Str +3 + Block 6',       color: '#aa44ff' },
+  nob_bellow:     { icon: '😤', label: 'Str +3',                 color: '#aa44ff' },
   ritual:         { icon: '🔮', label: 'Ritual +3 Str',          color: '#aa44ff' },
   bite:           { icon: '🩸', label: 'Attack 5',               color: '#ff4444' },
   grow:           { icon: '💪', label: 'Str +3',                 color: '#aa44ff' },
@@ -51,12 +52,24 @@ function StatusBadge({ name, value, positive }) {
   );
 }
 
-export default function Enemy({ enemy, onClick, targeted, onTame }) {
+export default function Enemy({ enemy, onClick, targeted, selectionPending, onTame }) {
   if (enemy.hp <= 0) return null;
   const hpPct = enemy.hp / enemy.maxHp;
   const tameable = onTame && enemy.hp / enemy.maxHp <= TAME_THRESHOLD;
   const intent = INTENT_INFO[enemy.currentIntent] || { icon: '❓', label: '?', color: '#999' };
   const isBoss = enemy.boss;
+
+  let border, background;
+  if (targeted) {
+    border = '2px solid #FFD700';
+    background = 'rgba(255,215,0,0.1)';
+  } else if (selectionPending) {
+    border = '2px solid #ff6600';
+    background = 'rgba(255,100,0,0.08)';
+  } else {
+    border = `2px solid ${isBoss ? '#ff4444' : 'transparent'}`;
+    background = isBoss ? 'rgba(255,50,50,0.05)' : 'transparent';
+  }
 
   return (
     <div
@@ -66,13 +79,14 @@ export default function Enemy({ enemy, onClick, targeted, onTame }) {
         flexDirection: 'column',
         alignItems: 'center',
         gap: '6px',
-        cursor: 'pointer',
+        cursor: selectionPending ? 'crosshair' : 'pointer',
         padding: '12px',
         borderRadius: '12px',
-        border: targeted ? '2px solid #FFD700' : `2px solid ${isBoss ? '#ff4444' : 'transparent'}`,
-        background: targeted ? 'rgba(255,215,0,0.1)' : isBoss ? 'rgba(255,50,50,0.05)' : 'transparent',
+        border,
+        background,
         transition: 'all 0.15s',
         minWidth: '110px',
+        boxShadow: selectionPending ? '0 0 12px rgba(255,100,0,0.35)' : undefined,
       }}>
 
       {/* Intent indicator */}

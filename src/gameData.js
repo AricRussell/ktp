@@ -338,11 +338,17 @@ export function applyDamage(state, attackerSide, targetId, baseDamage) {
 
   let damage = baseDamage;
 
-  // Strength bonus for player
+  // Strength bonus
   if (attackerSide === 'player') {
     damage += (state.player.statuses?.strength || 0);
-    // Weak penalty
     if (state.player.statuses?.weak > 0) damage = Math.floor(damage * 0.75);
+  } else {
+    const enemyAttacker = state.enemies.find(e => e.id === attackerSide);
+    if (enemyAttacker) {
+      damage += (enemyAttacker.statuses?.strength || 0);
+      damage += (enemyAttacker.statuses?.ritual_strength || 0);
+      if (enemyAttacker.statuses?.weak > 0) damage = Math.floor(damage * 0.75);
+    }
   }
 
   // Apply to enemy
@@ -503,10 +509,10 @@ export const ENEMY_TYPES = {
   },
   gremlin_nob: {
     id: 'gremlin_nob', name: 'Gremlin Nob', maxHp: 82,
-    intents: ['bellow', 'skull_bash', 'rush'],
+    intents: ['nob_bellow', 'skull_bash', 'rush'],
     boss: true,
     actions: {
-      bellow: (state, enemyId) => applyEnemyStatus(state, enemyId, 'enrage', 2),
+      nob_bellow: (state, enemyId) => applyEnemyStrength(state, enemyId, 3),
       skull_bash: (state, enemyId) => {
         let s = applyDamage(state, enemyId, 'player', 6);
         return applyStatus(s, 'player', 'vulnerable', 2);
