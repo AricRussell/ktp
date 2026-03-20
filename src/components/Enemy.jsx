@@ -2,27 +2,27 @@ import React from 'react';
 import { TAME_THRESHOLD } from '../gameData';
 
 const INTENT_INFO = {
-  attack_13: { icon: '⚔️', label: 'Attack 13', color: '#ff4444' },
-  attack_18: { icon: '⚔️', label: 'Attack 18', color: '#ff2222' },
-  chomp: { icon: '🦷', label: 'Attack 11', color: '#ff4444' },
-  thrash: { icon: '💢', label: 'Attack 7 + Block 5', color: '#ff8800' },
-  bellow: { icon: '💪', label: 'Buff', color: '#aa44ff' },
-  ritual: { icon: '🔮', label: 'Ritual', color: '#aa44ff' },
-  bite: { icon: '🩸', label: 'Attack 5', color: '#ff4444' },
-  grow: { icon: '💪', label: 'Strength Up', color: '#aa44ff' },
-  spit_web: { icon: '🕸️', label: 'Weak', color: '#ffaa00' },
-  corrosive_spit: { icon: '☠️', label: 'Attack + Curse', color: '#ff4444' },
-  tackle: { icon: '⚔️', label: 'Attack 10', color: '#ff4444' },
-  lick: { icon: '👅', label: 'Weak', color: '#ffaa00' },
-  skull_bash: { icon: '💀', label: 'Attack + Vulnerable', color: '#ff4444' },
-  rush: { icon: '⚡', label: 'Attack 14', color: '#ff2200' },
-  sleep: { icon: '😴', label: 'Block', color: '#4499ff' },
-  siphon_soul: { icon: '🌀', label: 'Debuff', color: '#aa00ff' },
-  charging_up: { icon: '⚡', label: 'Block', color: '#4499ff' },
-  fierce_bash: { icon: '💥', label: 'Attack 36', color: '#ff0000' },
-  vent_steam: { icon: '💨', label: 'Debuff All', color: '#ffaa00' },
-  whirlwind: { icon: '🌪️', label: '4x Attack 5', color: '#ff4444' },
-  defensive_mode: { icon: '🛡️', label: 'Heavy Block', color: '#4499ff' },
+  attack_13:      { icon: '⚔️', label: 'Attack 13',              color: '#ff4444' },
+  attack_18:      { icon: '⚔️', label: 'Attack 18',              color: '#ff2222' },
+  chomp:          { icon: '🦷', label: 'Attack 11',              color: '#ff4444' },
+  thrash:         { icon: '💢', label: 'Attack 7 + Block 5',     color: '#ff8800' },
+  bellow:         { icon: '💪', label: 'Str +3 + Block 6',       color: '#aa44ff' },
+  ritual:         { icon: '🔮', label: 'Ritual +3 Str',          color: '#aa44ff' },
+  bite:           { icon: '🩸', label: 'Attack 5',               color: '#ff4444' },
+  grow:           { icon: '💪', label: 'Str +3',                 color: '#aa44ff' },
+  spit_web:       { icon: '🕸️', label: '2 Weak',                color: '#ffaa00' },
+  corrosive_spit: { icon: '☠️', label: 'Attack 7 + Curse',       color: '#ff4444' },
+  tackle:         { icon: '⚔️', label: 'Attack 10',              color: '#ff4444' },
+  lick:           { icon: '👅', label: '1 Weak',                 color: '#ffaa00' },
+  skull_bash:     { icon: '💀', label: 'Attack 6 + 2 Vuln',      color: '#ff4444' },
+  rush:           { icon: '⚡', label: 'Attack 14',              color: '#ff2200' },
+  sleep:          { icon: '😴', label: 'Block 8',                color: '#4499ff' },
+  siphon_soul:    { icon: '🌀', label: '-1 Str, -1 Dex',         color: '#aa00ff' },
+  charging_up:    { icon: '⚡', label: 'Block 9',                color: '#4499ff' },
+  fierce_bash:    { icon: '💥', label: 'Attack 36',              color: '#ff0000' },
+  vent_steam:     { icon: '💨', label: '2 Weak + 2 Vuln',        color: '#ffaa00' },
+  whirlwind:      { icon: '🌪️', label: '4× Attack 5',           color: '#ff4444' },
+  defensive_mode: { icon: '🛡️', label: 'Block 30',              color: '#4499ff' },
 };
 
 function StatusBadge({ name, value, positive }) {
@@ -72,7 +72,7 @@ export default function Enemy({ enemy, onClick, targeted, onTame }) {
         border: targeted ? '2px solid #FFD700' : `2px solid ${isBoss ? '#ff4444' : 'transparent'}`,
         background: targeted ? 'rgba(255,215,0,0.1)' : isBoss ? 'rgba(255,50,50,0.05)' : 'transparent',
         transition: 'all 0.15s',
-        minWidth: '100px',
+        minWidth: '110px',
       }}>
 
       {/* Intent indicator */}
@@ -86,6 +86,7 @@ export default function Enemy({ enemy, onClick, targeted, onTame }) {
         display: 'flex',
         alignItems: 'center',
         gap: '4px',
+        whiteSpace: 'nowrap',
       }}>
         {intent.icon} {intent.label}
       </div>

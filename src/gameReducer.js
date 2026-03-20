@@ -219,10 +219,16 @@ function startPlayerTurn(state) {
   (s.companions || []).forEach(companion => {
     const ct = COMPANION_TYPES[companion.typeId];
     if (ct) {
-      s = ct.action(s);
-      s = addLog(s, `${companion.name} used ${ct.actionLabel}`);
+      s = companion.upgraded ? ct.upgradedAction(s) : ct.action(s);
+      const label = companion.upgraded ? ct.upgradedActionLabel : ct.actionLabel;
+      s = addLog(s, `${companion.name} used ${label}`);
     }
   });
+
+  // If companions killed all enemies, end combat immediately
+  if (s.enemies.every(e => e.hp <= 0)) {
+    return endCombat(s);
+  }
 
   // Berserk energy bonus
   if (s.player.statuses?.berserk > 0) {
@@ -517,13 +523,30 @@ export function gameReducer(state, action) {
       return { ...state, deck: deckCopy, phase: PHASES.MAP };
     }
 
+    case 'UPGRADE_COMPANION': {
+      const { companionId } = action;
+      const companions = (state.companions || []).map(c =>
+        c.id === companionId ? { ...c, upgraded: true } : c
+      );
+      return { ...state, companions, phase: PHASES.MAP };
+    }
+
     case 'EVENT_CHOICE': {
       const { optionIndex } = action;
       const event = state.currentEvent;
       if (!event) return state;
       const option = event.options[optionIndex];
-      let s = option.effect(state);
-      return { ...s, phase: PHASES.MAP, currentEvent: null };
+      let s = { ...option.effect(state), currentEvent: null };
+
+      // If the effect queued a reward, fill in missing fields and show reward screen
+      if (s.pendingReward) {
+        if (s.pendingReward.type === 'relic' && !s.pendingReward.relic) {
+          s = { ...s, pendingReward: { ...s.pendingReward, relic: getRandomRelic(s), taken: { relic: false } } };
+        }
+        return { ...s, phase: PHASES.REWARD };
+      }
+
+      return { ...s, phase: PHASES.MAP };
     }
 
     case 'RESTART': {

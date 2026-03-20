@@ -625,6 +625,8 @@ export const COMPANION_TYPES = {
     name: 'Cultist', emoji: '🧙', maxHp: 20,
     actionLabel: '+1 Strength',
     action: (state) => applyStatus(state, 'player', 'strength', 1),
+    upgradedActionLabel: '+2 Strength',
+    upgradedAction: (state) => applyStatus(state, 'player', 'strength', 2),
   },
   jaw_worm: {
     name: 'Jaw Worm', emoji: '🪱', maxHp: 18,
@@ -634,6 +636,13 @@ export const COMPANION_TYPES = {
       if (!alive.length) return state;
       const t = alive[Math.floor(Math.random() * alive.length)];
       return applyDamage(state, 'companion', t.id, 6);
+    },
+    upgradedActionLabel: 'Deal 10 dmg',
+    upgradedAction: (state) => {
+      const alive = state.enemies.filter(e => e.hp > 0);
+      if (!alive.length) return state;
+      const t = alive[Math.floor(Math.random() * alive.length)];
+      return applyDamage(state, 'companion', t.id, 10);
     },
   },
   louse_red: {
@@ -645,6 +654,13 @@ export const COMPANION_TYPES = {
       const t = alive[Math.floor(Math.random() * alive.length)];
       return applyDamage(state, 'companion', t.id, 5);
     },
+    upgradedActionLabel: 'Deal 8 dmg',
+    upgradedAction: (state) => {
+      const alive = state.enemies.filter(e => e.hp > 0);
+      if (!alive.length) return state;
+      const t = alive[Math.floor(Math.random() * alive.length)];
+      return applyDamage(state, 'companion', t.id, 8);
+    },
   },
   louse_green: {
     name: 'Green Louse', emoji: '🐛', maxHp: 8,
@@ -654,6 +670,13 @@ export const COMPANION_TYPES = {
       if (!alive.length) return state;
       const t = alive[Math.floor(Math.random() * alive.length)];
       return applyEnemyStatus(state, t.id, 'weak', 1);
+    },
+    upgradedActionLabel: 'Apply 2 Weak',
+    upgradedAction: (state) => {
+      const alive = state.enemies.filter(e => e.hp > 0);
+      if (!alive.length) return state;
+      const t = alive[Math.floor(Math.random() * alive.length)];
+      return applyEnemyStatus(state, t.id, 'weak', 2);
     },
   },
   acid_slime_m: {
@@ -666,6 +689,14 @@ export const COMPANION_TYPES = {
       let s = applyDamage(state, 'companion', t.id, 4);
       return applyEnemyStatus(s, t.id, 'weak', 1);
     },
+    upgradedActionLabel: 'Deal 7 dmg + 2 Weak',
+    upgradedAction: (state) => {
+      const alive = state.enemies.filter(e => e.hp > 0);
+      if (!alive.length) return state;
+      const t = alive[Math.floor(Math.random() * alive.length)];
+      let s = applyDamage(state, 'companion', t.id, 7);
+      return applyEnemyStatus(s, t.id, 'weak', 2);
+    },
   },
   gremlin_nob: {
     name: 'Gremlin Nob', emoji: '👺', maxHp: 35,
@@ -676,11 +707,20 @@ export const COMPANION_TYPES = {
       const t = alive[Math.floor(Math.random() * alive.length)];
       return applyDamage(state, 'companion', t.id, 10);
     },
+    upgradedActionLabel: 'Deal 16 dmg',
+    upgradedAction: (state) => {
+      const alive = state.enemies.filter(e => e.hp > 0);
+      if (!alive.length) return state;
+      const t = alive[Math.floor(Math.random() * alive.length)];
+      return applyDamage(state, 'companion', t.id, 16);
+    },
   },
   lagavulin: {
     name: 'Lagavulin', emoji: '🗿', maxHp: 45,
     actionLabel: 'Grant 6 Block',
     action: (state) => gainBlock(state, 'player', 6),
+    upgradedActionLabel: 'Grant 10 Block',
+    upgradedAction: (state) => gainBlock(state, 'player', 10),
   },
 };
 

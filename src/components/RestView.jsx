@@ -95,8 +95,9 @@ export default function RestView({ state, dispatch }) {
   const { player, deck } = state;
   const healAmount = Math.floor(player.maxHp * 0.3);
   const canHeal = player.hp < player.maxHp;
-  const [mode, setMode] = useState(null); // null | 'smith'
+  const [mode, setMode] = useState(null); // null | 'smith' | 'train'
   const [selectedCard, setSelectedCard] = useState(null);
+  const [selectedCompanion, setSelectedCompanion] = useState(null);
 
   // Deduplicate the deck for display, tracking which are upgradeable
   const deckCounts = {};
@@ -224,6 +225,120 @@ export default function RestView({ state, dispatch }) {
     );
   }
 
+  if (mode === 'train') {
+    const companions = state.companions || [];
+    const trainable = companions.filter(c => !c.upgraded);
+    return (
+      <div style={{
+        minHeight: '100vh',
+        background: 'linear-gradient(180deg, #0a0a00 0%, #1a0a00 100%)',
+        color: '#fff',
+        fontFamily: '"Segoe UI", sans-serif',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        padding: '32px 24px',
+        gap: '20px',
+      }}>
+        <div style={{ fontSize: '48px' }}>🐾</div>
+        <h2 style={{ color: '#4caf50', margin: 0 }}>Train — Choose a Companion to Upgrade</h2>
+
+        {trainable.length === 0 ? (
+          <p style={{ color: '#888' }}>All companions are already trained.</p>
+        ) : (
+          <>
+            <p style={{ color: '#aaa', fontSize: '13px', margin: 0 }}>
+              Select a companion to upgrade their ability permanently.
+            </p>
+
+            <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center' }}>
+              {companions.map(c => {
+                const ct = COMPANION_TYPES[c.typeId];
+                if (!ct) return null;
+                const isTrainable = !c.upgraded;
+                const isSelected = selectedCompanion === c.id;
+                return (
+                  <div
+                    key={c.id}
+                    onClick={isTrainable ? () => setSelectedCompanion(isSelected ? null : c.id) : undefined}
+                    style={{
+                      background: isSelected
+                        ? 'rgba(76,175,80,0.15)'
+                        : isTrainable ? 'rgba(20,40,20,0.6)' : 'rgba(20,20,20,0.4)',
+                      border: `2px solid ${isSelected ? '#4caf50' : isTrainable ? '#2e7d32' : '#333'}`,
+                      borderRadius: '12px',
+                      padding: '16px 20px',
+                      cursor: isTrainable ? 'pointer' : 'default',
+                      minWidth: '180px',
+                      textAlign: 'center',
+                      transition: 'all 0.12s',
+                      transform: isSelected ? 'translateY(-4px) scale(1.03)' : 'none',
+                      boxShadow: isSelected ? '0 0 18px rgba(76,175,80,0.4)' : 'none',
+                      position: 'relative',
+                    }}
+                  >
+                    {c.upgraded && (
+                      <div style={{
+                        position: 'absolute', top: '-8px', right: '-8px',
+                        background: '#2e7d32', border: '1px solid #4caf50',
+                        borderRadius: '10px', fontSize: '10px', color: '#a5d6a7',
+                        padding: '2px 8px',
+                      }}>✦ Trained</div>
+                    )}
+                    <div style={{ fontSize: '36px', marginBottom: '8px' }}>{ct.emoji}</div>
+                    <div style={{ fontWeight: 'bold', fontSize: '14px', color: '#a5d6a7', marginBottom: '4px' }}>
+                      {c.name}
+                    </div>
+                    <div style={{ fontSize: '11px', color: '#666', marginBottom: '8px' }}>
+                      {c.hp}/{c.maxHp} HP
+                    </div>
+                    {isTrainable ? (
+                      <div style={{ fontSize: '11px' }}>
+                        <div style={{ color: '#888', marginBottom: '3px' }}>Now: <span style={{ color: '#ccc' }}>{ct.actionLabel}</span></div>
+                        <div style={{ color: '#2e7d32' }}>→ <span style={{ color: '#a5d6a7' }}>{ct.upgradedActionLabel}</span></div>
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: '11px', color: '#555' }}>Already trained</div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        <div style={{ display: 'flex', gap: '12px', marginTop: '8px' }}>
+          <button
+            onClick={() => { if (selectedCompanion) dispatch({ type: 'UPGRADE_COMPANION', companionId: selectedCompanion }); }}
+            disabled={!selectedCompanion}
+            style={{
+              background: selectedCompanion ? 'linear-gradient(135deg, #1a3a1a, #2d5a2d)' : '#222',
+              border: `2px solid ${selectedCompanion ? '#4caf50' : '#444'}`,
+              color: selectedCompanion ? '#a5d6a7' : '#555',
+              padding: '12px 28px', borderRadius: '8px',
+              cursor: selectedCompanion ? 'pointer' : 'not-allowed',
+              fontSize: '15px', fontWeight: 'bold',
+              transition: 'all 0.15s',
+            }}
+          >
+            🐾 Train Companion
+          </button>
+          <button
+            onClick={() => { setMode(null); setSelectedCompanion(null); }}
+            style={{
+              background: 'transparent',
+              border: '2px solid #444',
+              color: '#888', padding: '12px 20px',
+              borderRadius: '8px', cursor: 'pointer', fontSize: '14px',
+            }}
+          >
+            ← Back
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   // Default rest screen
   return (
     <div style={{
@@ -286,6 +401,28 @@ export default function RestView({ state, dispatch }) {
           </div>
         </button>
 
+        {(state.companions || []).some(c => !c.upgraded) && (
+          <button
+            onClick={() => setMode('train')}
+            style={{
+              background: 'linear-gradient(135deg, #0a2a0a, #1a4a1a)',
+              border: '2px solid #4caf50',
+              color: '#a5d6a7', padding: '14px 28px',
+              borderRadius: '10px', cursor: 'pointer',
+              fontSize: '15px', textAlign: 'center', minWidth: '160px',
+              boxShadow: '0 0 14px rgba(76,175,80,0.2)', transition: 'all 0.15s',
+            }}
+            onMouseEnter={e => { e.currentTarget.style.transform = 'scale(1.05)'; }}
+            onMouseLeave={e => { e.currentTarget.style.transform = 'scale(1)'; }}
+          >
+            <div style={{ fontSize: '24px', marginBottom: '4px' }}>🐾</div>
+            <div style={{ fontWeight: 'bold' }}>Train</div>
+            <div style={{ fontSize: '12px', color: '#4caf50', marginTop: '4px' }}>
+              Upgrade a companion
+            </div>
+          </button>
+        )}
+
         <button
           onClick={() => dispatch({ type: 'LEAVE_REST' })}
           style={{
@@ -327,7 +464,12 @@ export default function RestView({ state, dispatch }) {
                 marginBottom: '8px', gap: '12px',
               }}>
                 <span style={{ fontSize: '13px', color: '#a5d6a7' }}>
-                  {ct?.emoji} {c.name} — <span style={{ color: '#666', fontSize: '11px' }}>{ct?.actionLabel} each turn</span>
+                  {ct?.emoji} {c.name}
+                  {c.upgraded && <span style={{ color: '#4caf50', fontSize: '11px', marginLeft: '4px' }}>✦</span>}
+                  {' — '}
+                  <span style={{ color: '#666', fontSize: '11px' }}>
+                    {c.upgraded ? ct?.upgradedActionLabel : ct?.actionLabel} each turn
+                  </span>
                 </span>
                 <button
                   onClick={() => dispatch({ type: 'DISMISS_COMPANION', companionId: c.id })}

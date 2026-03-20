@@ -267,7 +267,7 @@ export default function CombatView({ state, dispatch }) {
                   </div>
                   <span style={{ color: '#555', fontSize: '9px' }}>{companion.hp}/{companion.maxHp} HP</span>
                 </div>
-                <span style={{ color: '#4a4a4a', fontSize: '10px' }}>— {ct?.actionLabel}</span>
+                <span style={{ color: '#4a4a4a', fontSize: '10px' }}>— {companion.upgraded ? ct?.upgradedActionLabel : ct?.actionLabel}</span>
               </div>
             );
           })}
