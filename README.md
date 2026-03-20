@@ -12,8 +12,8 @@ A card-based roguelite built with React. Build your deck, tame monsters, and top
 1. **Clone or download the repository**
 
    ```bash
-   git clone <repo-url>
-   cd card-battler
+   git clone https://github.com/AricRussell/ktp.git
+   cd ktp
    ```
 
 2. **Install dependencies**
